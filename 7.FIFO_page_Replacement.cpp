@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <queue>
+#include <unordered_set>
 
 using namespace std;
 
@@ -17,28 +18,28 @@ int main() {
     cout << "Enter number of frames: ";
     cin >> frames;
 
-    queue<int> q;
-    vector<bool> inFrame(1000, false); 
+    queue<int> q;               // FIFO queue for pages
+    unordered_set<int> inFrame; // tracks pages currently in frames
     int faults = 0;
 
     for (int i = 0; i < n; i++) {
-
         int page = pages[i];
 
-        if (!inFrame[page]) {
+        // page not in memory
+        if (inFrame.find(page) == inFrame.end()) {
             faults++;
 
-            if (q.size() < frames) {
+            if ((int)q.size() < frames) {
                 q.push(page);
-                inFrame[page] = true;
-            } 
+                inFrame.insert(page);
+            }
             else {
                 int removePage = q.front();
                 q.pop();
-                inFrame[removePage] = false;
+                inFrame.erase(removePage);
 
                 q.push(page);
-                inFrame[page] = true;
+                inFrame.insert(page);
             }
         }
     }
